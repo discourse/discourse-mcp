@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.2](https://github.com/discourse/discourse-mcp/compare/v0.3.1...v0.3.2) (2026-12-09)
+
+### Fixed
+
+* Accept quoted positive integer topic IDs in `discourse_read_topic_posts`.
+
 ## [0.3.1](https://github.com/discourse/discourse-mcp/compare/v0.3.0...v0.3.1) (2026-08-25)
 
 ### Changed

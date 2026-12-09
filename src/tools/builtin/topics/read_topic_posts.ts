@@ -4,8 +4,11 @@ import { jsonResponse, zodError, withRateLimit } from "../../../util/json_respon
 import { projectPost } from "../common/post_projection.js";
 import { queryString, readAnnotations, upstreamError } from "../common/helpers.js";
 
+const topicId = z.int().positive();
+const quotedTopicId = z.string().regex(/^[1-9][0-9]*$/).transform(Number).pipe(topicId);
+
 const schema = z.object({
-  topic_id: z.number().int().positive(),
+  topic_id: z.union([topicId, quotedTopicId]),
   selection_mode: z.enum(["latest", "earliest", "post_ids", "around_post", "usernames"]),
   limit: z.number().int().min(1).max(50).optional(),
   post_ids: z.array(z.number().int().positive()).min(1).max(50).optional(),
