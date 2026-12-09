@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import { Logger } from "../util/logger.js";
 import { SiteState } from "../site/state.js";
 import { builtinTools } from "../tools/builtin/catalog.js";
+import { readTopicPostsTool } from "../tools/builtin/topics/read_topic_posts.js";
 import type { ToolContext, ToolRegistrationOptions } from "../tools/types.js";
 
 function setup(authenticated = false) {
@@ -63,6 +64,12 @@ test("new capability reads carry accurate annotations and specialized domains re
   assert.deepEqual(builtinTools.filter((tool) => tool.toolsets.includes("themes")).map((tool) => tool.name), ["discourse_list_themes", "discourse_get_theme", "discourse_create_theme", "discourse_install_theme", "discourse_update_theme", "discourse_update_theme_fields", "discourse_update_theme_setting", "discourse_update_theme_translations", "discourse_sync_remote_theme", "discourse_upload_theme_asset", "discourse_delete_theme"]);
   assert.deepEqual(builtinTools.filter((tool) => tool.toolsets.includes("analytics")).map((tool) => tool.name), ["discourse_list_reports", "discourse_get_report", "discourse_get_support_dashboard"]);
   assert.deepEqual(builtinTools.filter((tool) => tool.toolsets.includes("ai_insights")).map((tool) => tool.name), ["discourse_ai_get_topic_summary", "discourse_ai_semantic_search", "discourse_ai_list_sentiment_posts"]);
+});
+
+test("topic post selection accepts a quoted topic ID", () => {
+  const input = { topic_id: "9", selection_mode: "latest" };
+  assert.equal(readTopicPostsTool.schema.parse(input).topic_id, 9);
+  assert.equal(readTopicPostsTool.schema.safeParse({ ...input, topic_id: "9007199254740993" }).success, false);
 });
 
 test("topic post selection performs bounded IDs-then-posts reads and preserves order", async () => {
