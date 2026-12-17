@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.0](https://github.com/discourse/discourse-mcp/compare/v0.3.2...v0.4.0) (2026-12-17)
+
+### Features
+
+* Add `discourse_read_upload` to view images and read attachments, audio, and video from posts.
+
+### Fixed
+
+* Return the requested post and its neighbors in the `around_post` mode of `discourse_read_topic_posts`, which only returned earlier posts.
+
 ## [0.3.2](https://github.com/discourse/discourse-mcp/compare/v0.3.1...v0.3.2) (2026-12-09)
 
 ### Fixed
