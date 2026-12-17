@@ -79,6 +79,14 @@ const EXPECTED_METADATA = [
     ]
   },
   {
+    "name": "discourse_read_upload",
+    "title": "Read Upload",
+    "description": "View an image or read an attachment, audio, or video from a post, using the upload:// link in its raw content. Limited to 25 MB.",
+    "inputKeys": [
+      "upload"
+    ]
+  },
+  {
     "name": "discourse_search_posts",
     "title": "Search Posts",
     "description": "Search post-level evidence with Discourse query syntax. Unlike discourse_search, this preserves matched posts, highlighted blurbs, authors, topics, categories, and truthful bounded continuation. This is keyword search, not Discourse AI semantic search.",
@@ -387,6 +395,7 @@ const EXPECTED_TOOLSETS = {
   discourse_get_post_replies: ["activity"],
   discourse_list_latest_posts: ["activity"],
   discourse_get_topic_view_stats: ["activity"],
+  discourse_read_upload: ["topics","uploads"],
   discourse_search_posts: ["search","topics"],
   discourse_get_user: ["users"],
   discourse_list_user_posts: ["users","topics"],
