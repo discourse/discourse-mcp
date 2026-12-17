@@ -597,23 +597,28 @@ test("builtinTools definitions satisfy scalable catalog invariants", () => {
 });
 
 // JSON Schema patterns have no flags, so clients would see a different pattern than the one enforced here.
-test("builtinTools input patterns do not rely on regex flags", () => {
-  let checked = 0;
-  for (const tool of builtinTools) {
-    z.toJSONSchema(tool.schema, {
-      io: "input",
+test("builtinTools published patterns do not rely on regex flags", () => {
+  const checked = { input: 0, output: 0 };
+  const check = (name: string, schema: z.ZodObject, io: "input" | "output") => {
+    z.toJSONSchema(schema, {
+      io,
       unrepresentable: "any",
       override: ({ zodSchema }) => {
-        for (const check of [zodSchema, ...(zodSchema._zod.def.checks ?? [])]) {
-          const { pattern } = check._zod.def as { pattern?: RegExp };
+        for (const source of [zodSchema, ...(zodSchema._zod.def.checks ?? [])]) {
+          const { pattern } = source._zod.def as { pattern?: RegExp };
           if (!pattern) continue;
-          checked++;
-          assert.doesNotMatch(pattern.flags, /[ims]/, `${tool.name} publishes ${pattern} without its flags`);
+          checked[io]++;
+          assert.doesNotMatch(pattern.flags, /[ims]/, `${name} ${io} publishes ${pattern} without its flags`);
         }
       },
     });
+  };
+
+  for (const tool of builtinTools) {
+    check(tool.name, tool.schema, "input");
+    if (tool.outputSchema) check(tool.name, tool.outputSchema, "output");
   }
-  assert.ok(checked > 0, "expected at least one input pattern");
+  assert.ok(checked.input > 0 && checked.output > 0, "expected input and output patterns");
 });
 
 test("builtinTools metadata and deterministic order match the compatibility snapshot", () => {
