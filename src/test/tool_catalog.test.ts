@@ -596,6 +596,26 @@ test("builtinTools definitions satisfy scalable catalog invariants", () => {
   }
 });
 
+// JSON Schema patterns have no flags, so clients would see a different pattern than the one enforced here.
+test("builtinTools input patterns do not rely on regex flags", () => {
+  let checked = 0;
+  for (const tool of builtinTools) {
+    z.toJSONSchema(tool.schema, {
+      io: "input",
+      unrepresentable: "any",
+      override: ({ zodSchema }) => {
+        for (const check of [zodSchema, ...(zodSchema._zod.def.checks ?? [])]) {
+          const { pattern } = check._zod.def as { pattern?: RegExp };
+          if (!pattern) continue;
+          checked++;
+          assert.doesNotMatch(pattern.flags, /[ims]/, `${tool.name} publishes ${pattern} without its flags`);
+        }
+      },
+    });
+  }
+  assert.ok(checked > 0, "expected at least one input pattern");
+});
+
 test("builtinTools metadata and deterministic order match the compatibility snapshot", () => {
   const actual = builtinTools.map((tool) => ({
     name: tool.name,
