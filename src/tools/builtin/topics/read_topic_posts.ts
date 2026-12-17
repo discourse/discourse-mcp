@@ -49,7 +49,8 @@ export const readTopicPostsTool = defineTool({
         selectedIds = selection.post_ids;
         postsUrl = `/t/${topic_id}/posts.json${queryString({ post_ids: selectedIds, include_raw: true })}`;
       } else if (selection.selection_mode === "around_post") {
-        postsUrl = `/t/${topic_id}/posts.json${queryString({ post_number: selection.post_number, include_raw: true })}`;
+        // posts.json only returns the posts before post_number.
+        postsUrl = `/t/${topic_id}.json${queryString({ post_number: selection.post_number, include_raw: true })}`;
       } else {
         const usernames = selection.selection_mode === "usernames" ? selection.usernames.join(",") : undefined;
         const topicData = await withRateLimit(`discourse-api:${base}`, () => client.get(`/t/${topic_id}.json${queryString({ username_filters: usernames })}`), 200) as any;
@@ -66,7 +67,10 @@ export const readTopicPostsTool = defineTool({
 
       const data = await withRateLimit(`discourse-api:${base}`, () => client.get(postsUrl), 200) as any;
       let posts = Array.isArray(data?.post_stream?.posts) ? data.post_stream.posts : [];
-      if (selection.selection_mode === "around_post") posts = posts.slice(0, limit);
+      if (selection.selection_mode === "around_post") {
+        const distance = (post: any) => Math.abs(post.post_number - selection.post_number);
+        posts = posts.slice().sort((a: any, b: any) => distance(a) - distance(b)).slice(0, limit);
+      }
       if (selectedIds) {
         const order = new Map(selectedIds.map((id, index) => [id, index]));
         posts = posts.filter((post: any) => order.has(post.id)).sort((a: any, b: any) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));

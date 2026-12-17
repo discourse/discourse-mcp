@@ -107,6 +107,18 @@ test("topic post selection reads the latest posts of a topic longer than one pag
   } finally { mock.restore(); }
 });
 
+test("around-post selection returns the target and its nearest posts", async () => {
+  const { ctx, opts } = setup();
+  const mock = mockFetch(() => Response.json({ post_stream: { posts: [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id, post_number: id })) } }));
+  try {
+    for (const [limit, expected] of [[1, [5]], [3, [4, 5, 6]]] as const) {
+      const result = body(await invoke("discourse_read_topic_posts", { topic_id: 9, selection_mode: "around_post", post_number: 5, limit }, ctx, opts));
+      assert.deepEqual(result.posts.map((post: any) => post.post_number), expected);
+    }
+    assert.equal(mock.urls[0], "https://example.com/t/9.json?post_number=5&include_raw=true");
+  } finally { mock.restore(); }
+});
+
 test("topic selection rejects mode-specific fields before HTTP", async () => {
   const { ctx, opts } = setup();
   const mock = mockFetch(() => Response.json({}));

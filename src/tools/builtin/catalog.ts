@@ -21,6 +21,7 @@ import { updateTopicTool } from "./update_topic.js";
 import { updatePostTool } from "./update_post.js";
 import { updateUserTool } from "./update_user.js";
 import { uploadFileTool } from "./upload_file.js";
+import { readUploadTool } from "./read_upload.js";
 import { dataExplorerTools } from "./data_explorer/index.js";
 import { privateMessageTools } from "./private_messages/index.js";
 import { groupTools } from "./groups/index.js";
@@ -56,6 +57,7 @@ export const builtinTools = [
   getPostRepliesTool,
   listLatestPostsTool,
   getTopicViewStatsTool,
+  readUploadTool,
   searchPostsTool,
   getUserTool,
   listUserPostsTool,

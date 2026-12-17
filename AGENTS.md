@@ -40,7 +40,7 @@ pnpm clean       # Remove dist/
   - `toolsets` is a non-empty list of operator-facing domains; selected domains form a union while preserving catalog order
 - `OPT_IN_TOOLSETS` domains are hidden when selection is omitted; `--toolsets all` expands to every real domain. Definitions must not mix opt-in and default memberships.
 - Availability is not domain metadata, and toolsets do not replace write, authentication, or admin checks
-- All tools return strict JSON (no Markdown) with `isError: true` on failure
+- All tools return strict JSON (no Markdown) with `isError: true` on failure, except `discourse_read_upload`, which returns media content
 - Tools with `outputSchema` must validate normalized upstream data in the handler and use `structuredJsonResponse()` so `structuredContent` equals the JSON text fallback. Keep malformed/error results unstructured and `isError: true`.
 - Write tools use `writes_enabled` and retain a call-time access check; they require `--allow_writes` and matching `auth_pairs`
 

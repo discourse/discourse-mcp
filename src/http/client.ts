@@ -75,6 +75,27 @@ export class HttpClient {
     return value;
   }
 
+  /** Uploads often redirect to a CDN or object store, which must not receive the site credentials. */
+  async getBinary(path: string): Promise<{ data: Buffer; mimeType: string }> {
+    const signal = AbortSignal.timeout(this.opts.timeoutMs);
+    let url = this.urlFor(path);
+    let headers: Record<string, string> = { ...this.headers(), "Accept": "*/*" };
+
+    for (let request = 0; request < 5; request++) {
+      const res = await fetch(url, { headers, redirect: "manual", signal });
+      const location = res.headers.get("location");
+      if (res.status >= 300 && res.status < 400 && location) {
+        url = new URL(location, url).toString();
+        if (new URL(url).origin !== this.base.origin) headers = { "User-Agent": this.userAgent };
+        continue;
+      }
+      if (!res.ok) throw new HttpError(res.status, `HTTP ${res.status} ${res.statusText}`);
+      const mimeType = res.headers.get("content-type")?.split(";")[0] || "application/octet-stream";
+      return { data: Buffer.from(await res.arrayBuffer()), mimeType };
+    }
+    throw new Error("Too many redirects");
+  }
+
   async post(path: string, body: unknown, { signal, headers }: { signal?: AbortSignal, headers?: Record<string, string>} = {}) {
     return this.request("POST", path, body, { signal, extraHeaders: headers});
   }

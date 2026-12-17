@@ -203,7 +203,7 @@ Available toolsets are:
 | `users` | User lookup/listing, user-post activity, and user mutations |
 | `chat` | Chat message retrieval |
 | `drafts` | Draft retrieval, save, and deletion |
-| `uploads` | File upload |
+| `uploads` | Upload viewing, plus write-gated file upload |
 | `data_explorer` | Query retrieval, execution, creation, update, and deletion |
 | `private_messages` | Authenticated personal/group PM listing and reading, plus write-gated creation, replies, and participant invitations |
 | `activity` *(opt-in)* | Reply relationships, site-wide post activity, topic view history, user activity summaries and timelines, and directory/cohort metrics |
@@ -230,7 +230,7 @@ Toolset membership is intentionally separate from safety and authorization:
 - Read-only mode still removes tools that require write enablement. For example, `--toolsets data_explorer` exposes query retrieval and execution by default; add `--allow_writes` to expose saved-query mutations.
 - Existing call-time authentication and admin checks are unchanged. Data Explorer tools still require admin access when called; group operations retain Discourse's own staff, owner, visibility, and self-service authorization rules.
 - Toolsets filter **built-in tools only; they are not an authorization or complete capability boundary**. MCP resources and prompts remain available, and all existing call-time access checks remain authoritative. Remote Tool Execution API discovery is controlled independently by `--tools_mode`; use `--tools_mode discourse_api_only` when the MCP tool list must contain only the selected built-in domains. The server logs an informational notice when selected toolsets are combined with remote discovery.
-- A selected domain can contribute no tools under the current safety configuration—for example, `uploads` in read-only mode. The server logs an informational notice when this occurs.
+- A selected domain can contribute no tools under the current safety configuration—for example, `site` when tethered with `--site`. The server logs an informational notice when this occurs.
 - Unknown or empty toolset selections are configuration errors. Values are de-duplicated after trimming whitespace.
 
 #### Category, group, and tag-group directories
@@ -545,6 +545,9 @@ Built‑in tools (always present unless noted). All tools return **strict JSON**
   - Input: `{ username: string; name?: string; bio_raw?: string; location?: string; website?: string; title?: string; date_of_birth?: string; locale?: string; profile_background_upload_url?: string; card_background_upload_url?: string; upload_id?: number }`
   - Output: `{ success, username, updated_fields, avatar_updated, user: {...}, avatar_error? }`
   - Note: If `upload_id` is provided but avatar update fails, `avatar_error` contains the error message
+- `discourse_read_upload`
+  - Input: `{ upload: string }` (the `upload://` link from a post's `raw`)
+  - Output: images and audio as native MCP content, text files as JSON `{ upload, mime_type, text, truncated }`, anything else (PDF, video) as an embedded resource. Limited to 25 MB.
 - `discourse_upload_file` (only when writes enabled; see Write safety)
   - Input: `{ upload_type: "avatar"|"profile_background"|"card_background"|"composer"; image_data?: string (base64); url?: string; filename?: string; user_id?: number }`
   - Output: `{ id, url, short_url, short_path, original_filename, extension, width, height, filesize, human_filesize }`

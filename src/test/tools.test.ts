@@ -235,6 +235,7 @@ const ALL_TOOLS_IN_ORDER = [
   'discourse_read_topic',
   'discourse_read_post',
   'discourse_read_topic_posts',
+  'discourse_read_upload',
   'discourse_search_posts',
   'discourse_get_user',
   'discourse_list_user_posts',
@@ -431,10 +432,11 @@ test('toolset selection reports empty domains and independent remote discovery',
   await registerAllTools(server, siteState, logger, {
     allowWrites: false,
     toolsMode: 'auto',
-    toolsets: ['uploads']
+    hideSelectSite: true,
+    toolsets: ['site']
   });
 
-  assert.ok(messages.some((message) => message.includes("Toolset 'uploads' registered no tools")));
+  assert.ok(messages.some((message) => message.includes("Toolset 'site' registered no tools")));
   assert.ok(messages.some((message) => message.includes('toolsets do not filter remote tools')));
 });
 
