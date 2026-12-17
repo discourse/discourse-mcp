@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { z } from "zod";
 import { Logger } from "../util/logger.js";
 import { SiteState } from "../site/state.js";
 import { readUploadTool } from "../tools/builtin/read_upload.js";
@@ -60,4 +61,9 @@ test("read upload reports failures and only accepts upload links", async () => {
   for (const upload of ["https://evil.example/a.png", "upload://../admin.json"]) {
     assert.equal(readUploadTool.schema.safeParse({ upload }).success, false);
   }
+});
+
+test("read upload publishes a pattern that accepts mixed-case links", () => {
+  const { properties } = z.toJSONSchema(readUploadTool.schema) as any;
+  assert.match("upload://os7WLQN6xK5wHVCz4kGxYtaVsUg.PNG", new RegExp(properties.upload.pattern));
 });

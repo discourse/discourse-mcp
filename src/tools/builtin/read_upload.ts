@@ -8,7 +8,7 @@ const MAX_BYTES = 25 * 1024 * 1024;
 const schema = z.object({
   upload: z
     .string()
-    .regex(/^upload:\/\/[a-z0-9]+(\.[a-z0-9._-]+)?$/i)
+    .regex(/^upload:\/\/[a-zA-Z0-9]+(\.[a-zA-Z0-9._-]+)?$/)
     .describe("The upload:// link from a post's raw content, e.g. upload://abc123.png"),
 });
 
