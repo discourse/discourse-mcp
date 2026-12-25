@@ -505,6 +505,8 @@ const EXPECTED_TOOLSETS = {
   discourse_list_site_settings: ["administration", "site_settings"],
   discourse_manage_user_activation: ["administration"],
   discourse_update_site_setting: ["site_settings"],
+  discourse_list_logs: ["logs"],
+  discourse_get_log: ["logs"],
   discourse_list_webhooks: ["webhooks"],
   discourse_get_webhook: ["webhooks"],
   discourse_create_webhook: ["webhooks"],
@@ -639,7 +641,7 @@ test("builtinTools metadata and deterministic order match the compatibility snap
       (OPT_IN_TOOLSETS as readonly BuiltinToolset[]).includes(toolset)
     )
   );
-  assert.equal(optInMetadata.length, 111);
+  assert.equal(optInMetadata.length, 113);
   assert.equal(builtinTools.filter((tool) => tool.toolsets.includes("groups")).length, 25);
   assert.equal(builtinTools.filter((tool) => tool.toolsets.includes("tag_groups")).length, 6);
   assert.equal(optInMetadata.filter((tool) => tool.name.includes("review")).length, 5);
@@ -672,6 +674,8 @@ test("builtinTools registration modes equal catalog availability filters", () =>
   assert.ok(defaultNames.includes("discourse_search"));
   assert.ok(defaultNames.includes("discourse_filter_topics"));
   assert.equal(defaultNames.some((name) => name.includes("reviewable") || name === "discourse_get_review_queue_count"), false);
+  assert.equal(defaultNames.includes("discourse_list_logs"), false);
+  assert.equal(defaultNames.includes("discourse_get_log"), false);
   assert.equal(defaultNames.includes("discourse_get_post_replies"), false);
   assert.equal(defaultNames.includes("discourse_get_user_summary"), false);
   assert.deepEqual(
@@ -751,6 +755,10 @@ test("selected built-in toolsets preserve order and compose with availability", 
   assert.deepEqual(
     registeredNames({ ...baseOptions, toolsets: ["site_settings"], hideSelectSite: true }),
     ["discourse_list_site_settings", "discourse_update_site_setting"]
+  );
+  assert.deepEqual(
+    registeredNames({ ...baseOptions, allowWrites: false, toolsets: ["logs"], hideSelectSite: true }),
+    ["discourse_list_logs", "discourse_get_log"]
   );
   assert.deepEqual(
     registeredNames({ ...baseOptions, allowWrites: false, toolsets: ["webhooks"] }),

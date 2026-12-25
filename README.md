@@ -209,6 +209,7 @@ Available toolsets are:
 | `activity` *(opt-in)* | Reply relationships, site-wide post activity, topic view history, user activity summaries and timelines, and directory/cohort metrics |
 | `administration` *(opt-in)* | Category discovery, admin-visible site settings, and explicitly confirmed user activation/approval state changes |
 | `site_settings` *(opt-in, admin-sensitive)* | Masked site-setting inspection plus write-gated, preflighted updates of ordinary non-secret settings |
+| `logs` *(opt-in, admin-sensitive)* | Search Logster and read individual messages and backtraces |
 | `webhooks` *(opt-in, admin-sensitive)* | Safe webhook and delivery-history inspection plus write-gated lifecycle, ping, and single-event redelivery operations |
 | `themes` *(opt-in, admin-sensitive)* | Theme/component inspection plus write-gated local creation, editing, installation, remote synchronization, asset upload, and guarded deletion |
 | `groups` *(opt-in)* | Exhaustive empty-input group directory listing, explicit page/filter compatibility mode, complete group CRUD and membership operations, and fixed-page group-authored post evidence |
@@ -250,6 +251,32 @@ Select the dedicated `tag_groups` domain for six tools:
 5. Deletes require exact ID/name/hash plus explicit cascade and unresolved-plugin acknowledgements. Deletion cascades memberships, permissions, and category allowed/required relationships, but does not delete tags or topic-tag rows. Plugin dependency discovery is not exhaustive. Discourse's scoped API-key action map may not authorize delete. A 200 acknowledgement is not success until a post-delete GET proves absence; uncertain post-dispatch outcomes are non-retryable `outcome_unknown` errors.
 
 These toolsets control discovery only. Staff role, Guardian visibility, scoped-key authority, write mode, and site settings remain call-time/upstream decisions.
+
+#### Search application logs with Logster
+
+Enable `--toolsets logs` and add an admin's credentials to `auth_pairs`. If you use a granular API key, grant `logs:messages`. Logster uses POST for searches, so a GET-only key won't work. Both tools work without `--allow_writes`.
+
+This `discourse_list_logs` request finds up to 10 messages that match `Timeout` at severity `error` or `fatal`.
+
+```json
+{"search":"Timeout","severities":["error","fatal"],"limit":10}
+```
+
+Results appear newest first. The default page size is 20 and the maximum is 50. Timestamps use milliseconds since the Unix epoch.
+
+- For the next page, send only `{"cursor":"<next_cursor>"}` with the previous response's `next_cursor` value. The cursor keeps the filters, direction and page size and skips groups you already saw. The server keeps the last 100 cursors per site and clears them on restart.
+- Use `before` or `after` with a message key to start a new search for older or newer entries. This resets the group history.
+
+Pass a message key to `discourse_get_log` to read the message and backtrace. The `--max-read-length` limit applies to each separately. The tool also returns up to five samples with the time, HTTP method and application revision when available.
+
+| Field | What it counts |
+|---|---|
+| `count` | All occurrences of a message. Use `discourse_get_log` or list logs without a text search. |
+| `search_count` | Logster's count for a text search. If the text matches request metadata, this may count only the matching samples. |
+| `group_count` | Messages in a group. |
+| `total_unfiltered` | All stored messages before filtering. |
+
+Enable logs only for trusted clients. The tools omit the raw request environment but do not redact messages or backtraces. Log text may contain credentials, email addresses or other user data. Treat it as untrusted input.
 
 #### Webhooks and site settings
 

@@ -42,6 +42,7 @@ import { analyticsTools } from "./analytics/index.js";
 import { aiInsightTools } from "./ai_insights/index.js";
 import { administrationTools } from "./administration/index.js";
 import { siteSettingTools } from "./site_settings/index.js";
+import { logTools } from "./logs/index.js";
 import { webhookTools } from "./webhooks/index.js";
 import { themeTools } from "./themes/index.js";
 import { tagGroupTools } from "./tag_groups/index.js";
@@ -88,6 +89,7 @@ export const builtinTools = [
   ...aiFeatureTools,
   ...administrationTools,
   ...siteSettingTools,
+  ...logTools,
   ...webhookTools,
   ...themeTools,
   ...analyticsTools,
