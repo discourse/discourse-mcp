@@ -20,6 +20,7 @@ const expectedToolsets = [
   "activity",
   "administration",
   "site_settings",
+  "logs",
   "webhooks",
   "themes",
   "groups",
@@ -33,7 +34,7 @@ const expectedToolsets = [
   "ai_insights",
 ];
 
-const expectedOptInToolsets = ["activity", "administration", "site_settings", "webhooks", "themes", "groups", "tag_groups", "moderation", "workflows", "ai_agents", "ai_custom_tools", "ai_features", "analytics", "ai_insights"];
+const expectedOptInToolsets = ["activity", "administration", "site_settings", "logs", "webhooks", "themes", "groups", "tag_groups", "moderation", "workflows", "ai_agents", "ai_custom_tools", "ai_features", "analytics", "ai_insights"];
 
 test("built-in toolset names are stable and documented", () => {
   assert.deepEqual(BUILTIN_TOOLSETS, expectedToolsets);
