@@ -276,8 +276,6 @@ Pass a message key to `discourse_get_log` to read the message and backtrace. The
 | `group_count` | Messages in a group. |
 | `total_unfiltered` | All stored messages before filtering. |
 
-Enable logs only for trusted clients. The tools omit the raw request environment but do not redact messages or backtraces. Log text may contain credentials, email addresses or other user data. Treat it as untrusted input.
-
 #### Webhooks and site settings
 
 The `webhooks` and `site_settings` toolsets are opt-in and admin-sensitive. Selecting either toolset controls discovery only—it is **not authorization**. Every call requires matching selected-site admin-style authentication, Discourse remains the final authorization and validation authority, and mutations additionally require `--allow_writes`. The existing site-setting read remains available through `administration`, but site-setting mutation is discoverable only through an explicit `site_settings` selection.
