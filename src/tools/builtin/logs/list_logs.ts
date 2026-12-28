@@ -102,7 +102,7 @@ function projectPage({ messages, total }: z.infer<typeof page>, state: LogPage) 
     return { ...project(match), group_count: row.count };
   });
 
-  // The cursor follows the search direction even when the display order differs.
+  // When searching forward, paginate from the newest result before reversing the display order.
   const next = logs.length === limit
     ? { ...state, boundary: logs[logs.length - 1].key, groups: [...groups] }
     : undefined;
