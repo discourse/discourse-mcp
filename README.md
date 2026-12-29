@@ -252,29 +252,12 @@ Select the dedicated `tag_groups` domain for six tools:
 
 These toolsets control discovery only. Staff role, Guardian visibility, scoped-key authority, write mode, and site settings remain call-time/upstream decisions.
 
-#### Search application logs with Logster
+#### Application logs
 
-Enable `--toolsets logs` and add an admin's credentials to `auth_pairs`. If you use a granular API key, grant `logs:messages`. Logster uses POST for searches, so a GET-only key won't work. Both tools work without `--allow_writes`.
+Enable the Logster tools with `--toolsets logs`.
 
-This `discourse_list_logs` request finds up to 10 messages that match `Timeout` at severity `error` or `fatal`.
-
-```json
-{"search":"Timeout","severities":["error","fatal"],"limit":10}
-```
-
-Results appear newest first. The default page size is 20 and the maximum is 50. Timestamps use milliseconds since the Unix epoch.
-
-- For the next page, send only `{"cursor":"<next_cursor>"}` with the previous response's `next_cursor` value. The cursor keeps the filters, direction and page size and skips groups you already saw. The server keeps the last 100 cursors per site and clears them on restart.
-- Use `before` or `after` with a message key to start a new search for older or newer entries. This resets the group history.
-
-Pass a message key to `discourse_get_log` to read the message and backtrace. The `--max-read-length` limit applies to each separately. The tool also returns up to five samples with the time, HTTP method and application revision when available.
-
-| Field | What it counts |
-|---|---|
-| `count` | All occurrences of a message. Use `discourse_get_log` or list logs without a text search. |
-| `search_count` | Logster's count for a text search. If the text matches request metadata, this may count only the matching samples. |
-| `group_count` | Messages in a group. |
-| `total_unfiltered` | All stored messages before filtering. |
+- `discourse_list_logs` lists application logs newest first. Filter by text and severity with `{"search":"Timeout","severities":["error","fatal"]}`.
+- Pass a result's `key` to `discourse_get_log` to get the message, occurrence count, backtrace, and sampled environment fields.
 
 #### Webhooks and site settings
 
