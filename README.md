@@ -209,6 +209,7 @@ Available toolsets are:
 | `activity` *(opt-in)* | Reply relationships, site-wide post activity, topic view history, user activity summaries and timelines, and directory/cohort metrics |
 | `administration` *(opt-in)* | Category discovery, admin-visible site settings, and explicitly confirmed user activation/approval state changes |
 | `site_settings` *(opt-in, admin-sensitive)* | Masked site-setting inspection plus write-gated, preflighted updates of ordinary non-secret settings |
+| `logs` *(opt-in, admin-sensitive)* | Search Logster and read individual messages and backtraces |
 | `webhooks` *(opt-in, admin-sensitive)* | Safe webhook and delivery-history inspection plus write-gated lifecycle, ping, and single-event redelivery operations |
 | `themes` *(opt-in, admin-sensitive)* | Theme/component inspection plus write-gated local creation, editing, installation, remote synchronization, asset upload, and guarded deletion |
 | `groups` *(opt-in)* | Exhaustive empty-input group directory listing, explicit page/filter compatibility mode, complete group CRUD and membership operations, and fixed-page group-authored post evidence |
@@ -250,6 +251,13 @@ Select the dedicated `tag_groups` domain for six tools:
 5. Deletes require exact ID/name/hash plus explicit cascade and unresolved-plugin acknowledgements. Deletion cascades memberships, permissions, and category allowed/required relationships, but does not delete tags or topic-tag rows. Plugin dependency discovery is not exhaustive. Discourse's scoped API-key action map may not authorize delete. A 200 acknowledgement is not success until a post-delete GET proves absence; uncertain post-dispatch outcomes are non-retryable `outcome_unknown` errors.
 
 These toolsets control discovery only. Staff role, Guardian visibility, scoped-key authority, write mode, and site settings remain call-time/upstream decisions.
+
+#### Application logs
+
+Enable the Logster tools with `--toolsets logs`.
+
+- `discourse_list_logs` lists application logs newest first. Filter by text and severity with `{"search":"Timeout","severities":["error","fatal"]}`.
+- Pass a result's `key` to `discourse_get_log` to get the message, occurrence count, backtrace, and sampled environment fields.
 
 #### Webhooks and site settings
 
